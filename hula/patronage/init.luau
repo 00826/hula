@@ -321,22 +321,6 @@ function patronage.readpolicyinfo(player: Player): (boolean, {
 	return pcall(PolicyService.GetPolicyInfoForPlayerAsync::any, PolicyService, player)
 end
 
---- returns `player:GetAttribute(key)`
-function patronage.readpolicykey(
-	player: Player,
-	key: 
-		| "AreAdsAllowed"
-		| "ArePaidRandomItemsRestricted"
-		| "IsContentSharingAllowed"
-		| "IsEligibleToPurchaseCommerceProduct"
-		| "IsEligibleToPurchaseSubscription"
-		| "IsPaidItemTradingAllowed"
-		| "IsPhotoToAvatarAllowed"
-		| "IsSubjectToChinaPolicies"
-)
-	return player:GetAttribute(key)::boolean?
-end
-
 --- returns `pcall(LocalizationService.GetCountryRegionForPlayerAsync, LocalizationService, player)`
 function patronage.regioncode(player: Player)
 	assert(isserver, "patronage.regioncode can only be called on server")

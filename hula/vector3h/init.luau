@@ -53,6 +53,11 @@ function vector3h.cross(v: Vector3, w: Vector3)
 	return (vector.cross(v::any, w::any)::any)::Vector3
 end
 
+--- returns `vector.abs(v)`
+function vector3h.abs(v: Vector3)
+	return (vector.abs(v::any)::any)::Vector3
+end
+
 --- returns true if all components of `v` are finite
 function vector3h.isfinite(v: Vector3)
 	local x, y, z = v.X, v.Y, v.Z
@@ -149,20 +154,6 @@ function vector3h.nearestnormalonbox(point: Vector3, position: Vector3, size: Ve
 	end
 
 	return vector3h.pointtoworldspace(normal, Vector3.zero, lookvector, upvector)
-end
-
---- writes non-zero components of `w` onto `v`
---- ```luau
---- vector3h.write(vector[1, 2, 3], vector[5, 0, -10]) -> vector[5, 2, -10]
---- ```
-function vector3h.write(v: Vector3, w: Vector3)
-	local x, y, z = w.X, w.Y, w.Z
-
-	return Vector3.new(
-		x == 0 and v.X or x,
-		y == 0 and v.Y or y,
-		z == 0 and v.Z or z
-	)
 end
 
 --- returns point on bezier curve at interpolant `t`

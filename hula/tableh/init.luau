@@ -220,17 +220,17 @@ end
 type pack_intersection<T...> = pack_intersection_function<(T...) -> ()>
 
 local function intersect<T...>(...: T...): pack_intersection<T...>
-	local newentity = {}
+	local t = {}
 
 	for _, layer in ipairs{...} do
 		if type(layer) == "table" then
 			for key, value in layer do
-				newentity[key] = value
+				t[key] = value
 			end
 		end
 	end
 
-	return newentity::any
+	return t::any
 end
 
 --- returns an intersection of all tables passed, in order

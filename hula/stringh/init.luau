@@ -271,4 +271,62 @@ function stringh.abbreviate(x: number, separator: string, precision: number)
 	end
 end
 
+--- returns `x` formatted as a roman numeral
+function stringh.romannumeral(x: number)
+	assert(x >= 0 and x <= 4000)
+	
+	if (x < 1) then
+		return ""
+	elseif (x >= 1000) then
+		return "M" .. stringh.romannumeral(x - 1000)
+	elseif (x >= 900) then
+		return "CM" .. stringh.romannumeral(x - 900)
+	elseif (x >= 500) then
+		return "D" .. stringh.romannumeral(x - 500)
+	elseif (x >= 400) then
+		return "CD" .. stringh.romannumeral(x - 400)
+	elseif (x >= 100) then
+		return "C" .. stringh.romannumeral(x - 100)
+	elseif (x >= 90) then
+		return "XC" .. stringh.romannumeral(x - 90)
+	elseif (x >= 50) then
+		return "L" .. stringh.romannumeral(x - 50)
+	elseif (x >= 40) then
+		return "XL" .. stringh.romannumeral(x - 40)
+	elseif (x >= 10) then
+		return "X" .. stringh.romannumeral(x - 10)
+	elseif (x >= 9) then
+		return "IX" .. stringh.romannumeral(x - 9)
+	elseif (x >= 5) then
+		return "V" .. stringh.romannumeral(x - 5)
+	elseif (x >= 4) then
+		return "IV" .. stringh.romannumeral(x - 4)
+	elseif (x >= 1) then
+		return "I" .. stringh.romannumeral(x - 1)
+	else
+		return ""
+	end
+end
+
+--- returns `string.format("<mark color='#000000' transparency='%.3f'>%s</mark>", hexcolor or "000000", transparency, s)`
+function stringh.mark(s: string, transparency: number, hexcolor: string?)
+	return string.format("<mark color='#%s' transparency='%.3f'>%s</mark>", hexcolor or "000000", transparency, s)
+end
+
+--- returns `"<font color='#%s'>%d/%d</font>"`-formatted quantity string
+function stringh.quantity(value: number, maxvalue: number, greenhexcolor: string, redhexcolor: string)
+	return string.format(
+		"<font color='#%s'>%d/%d</font>",
+		value >= maxvalue and greenhexcolor or redhexcolor,
+		value,
+		maxvalue
+	)
+end
+
+--- returns human-parsable string representation of vector \
+--- %.2f precision
+function stringh.vector(v: Vector3)
+	return string.format("%.2f %.2f %.2f", v.X, v.Y, v.Z)
+end
+
 return stringh

@@ -20,7 +20,7 @@ local inputs = {
 	preferredinput = Enum.PreferredInput.KeyboardAndMouse;
 	preferredinputflag = "h_preferredinput";
 
-	--- used by `inputs.keybindof()` \
+	--- used by `inputs.readkeybindsboundtoinputobject()` \
 	--- to convert mouse clicks (`Enum.UserInputType`) to their `Enum.KeyCode` equivalent
 	inputtypestokeycodes = {
 		[Enum.UserInputType.MouseButton1] = Enum.KeyCode.MouseLeftButton;
@@ -56,49 +56,87 @@ local inputs = {
 		[Enum.UserInputType.Gamepad8] = Enum.PreferredInput.Gamepad;
 	};
 
+	packseparator = "!";
+	packindexers = {
+		[1] = Enum.PreferredInput.KeyboardAndMouse;
+		[2] = Enum.PreferredInput.Gamepad;
+		[3] = Enum.PreferredInput.Touch;
+	};
+
 	GamepadService = GamepadService;
 	GuiService = GuiService;
 	UserInputService = UserInputService;
 }
 
---- returns first keybind bound to `inputobject.KeyCode.Value`
-function inputs.keybind(inputobject: InputObject, keybinds: { keybind }): keybind?
+--- 
+function inputs.unpack(formatstring: string, sep: string?)
+	local t = string.split(formatstring, sep or inputs.packseparator)
+
+	local result = {}
+	for index, preferredinput in ipairs(inputs.packindexers) do
+		result[preferredinput] = (Enum.KeyCode:FromValue(tonumber(t[index] or "0", 16) or Enum.KeyCode.None.Value) or Enum.KeyCode.None).Value
+	end
+
+	return result
+end
+
+--- 
+function inputs.format(keycode: Enum.KeyCode, preferredinput: Enum.PreferredInput, formatstring: string?, sep: string?)
+	local index = table.find(inputs.packindexers, preferredinput)
+	assert(index, preferredinput.Name)
+
+	formatstring = formatstring or string.rep(inputs.packseparator, #inputs.packindexers)
+	sep = sep or inputs.packseparator
+
+	--- fill non-hexadedcimal w hex equivalent of none keycode enum value \
+	--- can just be "0" but directly formatting from the enum feels more stable
+	local t = string.split(formatstring, sep)
+	for i, _ in ipairs(inputs.packindexers) do
+		if type(tonumber(t[i], 16)) ~= "number" then
+			t[i] = string.format("%x", Enum.KeyCode.None.Value)
+		end
+	end
+	--- truncate
+	for i = #inputs.packindexers + 1, #t, 1 do
+		t[i] = nil
+	end
+
+	t[index] = string.format("%x", keycode.Value)
+
+	return table.concat(t, sep)
+end
+
+--- returns all keybinds bound to `inputobject.KeyCode.Value` \
+--- uses conversion table `inputs.inputtypestokeycodes` for converting non-userinputservice compatible keycode enums
+function inputs.readkeybindsboundtoinputobject(inputobject: InputObject, keybinds: { {key: string; value: string; [string]: any} })
 	local keycode = inputs.inputtypestokeycodes[inputobject.UserInputType] or inputobject.KeyCode
 	local enumvalue = keycode.Value
+	local preferredinput = inputs.preferredinput
 
-	if enumvalue == 0 then
-		--- unknown
-		return nil
-	else
-		--- not unknown
-		for i, keybind in ipairs(keybinds) do
-			if table.find(keybind.value, enumvalue) ~= nil then
-				return keybind
-			end
+	local result: typeof(keybinds) = table.create(#keybinds)::any
+	for i, keybind in ipairs(keybinds) do
+		local t = inputs.unpack(keybind.value)
+		local pienumvalue = t[preferredinput]
+
+		--- not nil not unknown is match
+		if pienumvalue ~= nil and pienumvalue ~= 0 and pienumvalue == enumvalue then
+			table.insert(result, keybind)
 		end
-
-		return nil
 	end
+
+	return result
 end
 
 --- returns first keybind whose `key` matches `key`
-function inputs.keybindfromkey(key: index<keybind, "key">, keybinds: { keybind }): keybind?
+function inputs.readkeybindfromkey(key: string, keybinds: { {key: string; value: string; [string]: any} })
+	local result
 	for i, keybind in ipairs(keybinds) do
 		if keybind.key == key then
-			return keybind
+			result = keybind
 		end
 	end
 
-	return nil
-end
-
---- rebinds keybinds wrt preferredinput
-function inputs.rebind(preferredinput: Enum.PreferredInput, keybinds: { keybind })
-	for i, keybind in ipairs(keybinds) do
-		table.clear(keybind.value)
-		local t = keybind.preferredinputbinds[preferredinput] or {}
-		table.move(t, 1, #t, 1, keybind.value)
-	end
+	return result
 end
 
 --- equivalent to `ContextActionService:BindActionAtPriority(name, f, createtouchbutton, prioritylevel, ...)`

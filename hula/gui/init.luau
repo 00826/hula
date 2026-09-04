@@ -636,6 +636,7 @@ function gui.createtextbox(params: appearance & alignmentparams & textparams & t
 
 	gui.writeappearance(textbox, params)
 	gui.writealignment(textbox, params)
+	gui.writetext(textbox, params)
 	gui.writetextbox(textbox, params)
 
 	return textbox
@@ -877,6 +878,10 @@ function gui.createtree(t: tree)
 		local tags = branch.tags
 		local instance = branch.instance
 		local contains = branch.contains
+
+		if not instance then
+			continue
+		end
 
 		local tagstring = table.concat(tags or {}, ",")
 

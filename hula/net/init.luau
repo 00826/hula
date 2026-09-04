@@ -150,10 +150,9 @@ function net.port(key: string)
 					
 				local ship = table.find(net.ships, key)
 				assert(ship, "this should not happen") --- somehow wasnt inserted despite literally being inserted 3 lines earlier
-				script:SetAttribute(key, ship)
 			else
 				--- to bad!
-				--- warn(string.format("net unknown ship %s", key))
+				warn(string.format("net unknown ship %s", key))
 			end
 		end
 
@@ -203,11 +202,12 @@ function net.port(key: string)
 
 					--- resolve recv limit wrt player
 					local nowmillis = DateTime.now().UnixTimestampMillis
-					local lastrecv = port.players[player]
+					local stringuserid = tostring(player.UserId)
+					local lastrecv = port.players[stringuserid]
 					lastrecv = type(lastrecv) == "number" and lastrecv or 0
 
 					if nowmillis - lastrecv >= port.serverrecvlimitmillis then
-						port.players[player] = nowmillis
+						port.players[stringuserid] = nowmillis
 
 						local value = net.unpack(removescope(s), 0, i)
 						f(player, value)
@@ -490,7 +490,7 @@ function net.pack(value: any, instances: {Instance}?)
 			offset += buffer.len(thisb)
 		end
 
-		local rx, ry, rz = value:ToOrientation()
+		local rx, ry, rz = (value::any):ToOrientation()
 		local r = buffer.create(3)
 		local rlen = buffer.len(r)
 		buffer.writeu8(r, 0, math.map(rx, -math.pi, math.pi, 0, 255))
@@ -1046,23 +1046,15 @@ if isserver then
 			UnixTimestampRemote:FireAllClients(unixbuffer)
 		end
 
-		local recent = os.clock() - net.framerate
-		RunService.Heartbeat:Connect(function()
-			local now = os.clock()
-			local dt = now - recent
-			if dt > net.framerate then
-				recent = now - (dt - net.framerate)
-
-				unixtimestamp()
-			end
-		end)
+		RunService.Heartbeat:Connect(unixtimestamp)
 	end
 
 	do --- cleanup port serverrecvlimits
 		Players.PlayerRemoving:Connect(function(player: Player)
-			--[[for _, p in net.ports do
-				p.players[player] = nil
-			end]]
+			local stringuserid = tostring(player.UserId)
+			for _, p in net.ports do
+				p.players[stringuserid] = nil
+			end
 		end)
 	end
 else
@@ -1101,18 +1093,6 @@ else
 				flush(net.queue)
 			end
 		end)
-	end
-
-	do --- ships
-		script.AttributeChanged:Connect(function(key: string)
-			local i = script:GetAttribute(key)
-			assert(type(i) == "number")
-			net.ships[i] = key
-		end)
-		for key, i in script:GetAttributes() do
-			assert(type(i) == "number")
-			net.ships[i] = key
-		end
 	end
 
 	do --- unix timestamp
