@@ -157,60 +157,9 @@ function tableh.rotate<T>(t: {T}, x: number)
 	end
 end
 
---- returns elements of array as a page
---- ```
---- t = {} --- [1, ..., 25]
---- page(t, 10, 1) --- [1, ..., 10]
---- page(t, 10, 2) --- [11, ..., 20]
---- page(t, 10, 3) --- [21, ..., 25]
---- page(t, 10, 4) --- []
---- ```
-function tableh.page<T>(t: {T}, size: number, offset: number)
-	local len = #t
-
-	return table.move(
-		t,
-		1 + math.clamp((offset - 1) * size, 0, len),
-		math.clamp(offset * size, 0, len),
-		1,
-		table.create(size)
-	)
-end
-
---- creates a book, used for neatly getting chunks (pages) of an array \
---- `size`: book page size \
---- `alloc (?=size)`: `b.Items = table.create(alloc)`
-function tableh.createbook(size: number, alloc: number?)
-	return {
-		offset = 1;
-		size = size;
-		items = table.create(alloc or size);
-	}
-end
-
---- advances book by `delta` (can be positive, negative, or zero!), returning: \
---- `page`: page of `pc.items` with respect to `pc.offset` and `pc.size` \
---- `oldoffset`: previous `pc.offset` \
---- `newoffset`: current `pc.offset` \
---- `numpages`: max # of pages that can be displayed
-function tableh.booknext(b: typeof(tableh.createbook(...)), delta: number)
-	local len = #b.items
-	local size = b.size
-
-	local numpages = math.clamp(-(len // -size), 1, math.huge)
-
-	local oldoffset = b.offset
-	local newoffset = math.clamp(b.offset + delta, 1, numpages)
-
-	b.offset = newoffset
-
-	return table.move(
-		b.items,
-		1 + math.clamp((newoffset - 1) * size, 0, len),
-		math.clamp(newoffset * size, 0, len),
-		1,
-		table.create(size)
-	), oldoffset, newoffset, numpages
+--- equivalent to `table.move(a, 1, #a, #b + 1, b)`
+function tableh.append<T>(a: {T}, b: {T})
+	table.move(a, 1, #a, #b + 1, b)
 end
 
 type function pack_intersection_function(f: type)

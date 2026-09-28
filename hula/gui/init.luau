@@ -183,6 +183,8 @@ export type imageparams = {
 	slicecenter: Rect?;
 	--- `?=1`;
 	slicescale: number?;
+	--- `?=UDim2.new(0, 64, 0, 64)`;
+	tilesize: UDim2?;
 }
 
 --- type describing uilayout properties
@@ -422,6 +424,11 @@ local gui = {
 		[Enum.PreferredTextSize.Larger] = UDim.new(0.008, 4);
 		[Enum.PreferredTextSize.Largest] = UDim.new(0.012, 6);
 	};
+	
+	--- subtract bar size by this value to align with the coregui topbar
+	topbarsizeinset = UDim2.fromOffset(32, 14);
+	--- distance between top of screen and beginning of the coregui topbar
+	topbaroffset = UDim2.fromOffset(0, 12);
 
 	treecopyflag = "h_treecopy";
 	treetagsflag = "h_treetags";
@@ -465,6 +472,10 @@ end
 --- returns `GuiService.TopbarInset`
 function gui.readtopbarinset()
 	return GuiService.TopbarInset
+end
+
+function gui.topbarinsetchanged()
+	return GuiService:GetPropertyChangedSignal("TopbarInset")
 end
 
 --- returns `workspace.CurrentCamera.ViewportSize`
@@ -521,6 +532,8 @@ function gui.writeimage(guiimageobject: ImageButton|ImageLabel, imageparams: ima
 	if imageparams.scaletype == Enum.ScaleType.Slice then
 		guiimageobject.SliceCenter = imageparams.slicecenter or gui.rectzero
 		guiimageobject.SliceScale = imageparams.slicescale or 1
+	elseif imageparams.scaletype == Enum.ScaleType.Tile then
+		guiimageobject.TileSize = imageparams.tilesize or UDim2.new(0, 64, 0, 64)
 	end
 end
 
@@ -1009,7 +1022,7 @@ function gui.input(guiobject: GuiObject, functions: { ["began"|"changed"|"ended"
 	return connections
 end
 
---- scrolls textlabel text with `speed (?=100)` and initially-visible `graphemes (?=0)` \
+--- scrolls textlabel text with `speed (?=200)` and initially-visible `graphemes (?=0)` \
 --- returns scroll time
 function gui.scrolltext(textlabel: TextLabel, text: string?, speed: number?, graphemes: number?)
 	if text == "" then
@@ -1021,7 +1034,7 @@ function gui.scrolltext(textlabel: TextLabel, text: string?, speed: number?, gra
 	end
 
 	local len = math.clamp((utf8.len(textlabel.ContentText) or 0) - (graphemes or 0), 0, math.huge)
-	local time = len / (speed or 100)
+	local time = len / (speed or 200)
 
 	tween(textlabel, {MaxVisibleGraphemes = text == "" and 0 or len}, time, Enum.EasingStyle.Linear)
 

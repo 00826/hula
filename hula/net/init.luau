@@ -1052,8 +1052,8 @@ if isserver then
 	do --- cleanup port serverrecvlimits
 		Players.PlayerRemoving:Connect(function(player: Player)
 			local stringuserid = tostring(player.UserId)
-			for _, p in net.ports do
-				p.players[stringuserid] = nil
+			for _, p in pairs(net.ports) do
+				(p::any).players[stringuserid] = nil
 			end
 		end)
 	end

@@ -5,7 +5,6 @@ local isserver = RunService:IsServer()
 
 local ContentProvider = game:GetService("ContentProvider")
 local InsertService = game:GetService("InsertService")
-local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 
@@ -848,27 +847,27 @@ function instanceh.setcollisiongroup(target: Instance, collisiongroup: string)
 	end
 end
 
---- equivalent to `PhysicsService:RegisterCollisionGroup(name)`
+--- equivalent to `workspace:RegisterCollisionGroup(name)`
 function instanceh.registercollisiongroup(name: string)
-	PhysicsService:RegisterCollisionGroup(name)
+	workspace:RegisterCollisionGroup(name)
 end
 
---- bulk register-and-set-collidable `PhysicsService` collision groups
+--- bulk register-and-set-collidable `workspace (worldroot)` collision groups
 function instanceh.collisiongroupbulksetcollidable(t: {[string]: {[string]: boolean}})
 	assert(isserver, "instanceh.registercollisiongroups() can only be called on server")
 
 	--- "both collision groups must be registered"
 	for name in t do
-		if PhysicsService:IsCollisionGroupRegistered(name) then
+		if workspace:IsCollisionGroupRegistered(name) then
 			--- already registered
 		else
-			PhysicsService:RegisterCollisionGroup(name)
+			workspace:RegisterCollisionGroup(name)
 		end
 	end
 
 	for aname, v in t do
 		for bname, collidable in v do
-			PhysicsService:CollisionGroupSetCollidable(aname, bname, collidable)
+			workspace:CollisionGroupSetCollidable(aname, bname, collidable)
 		end
 	end
 end
