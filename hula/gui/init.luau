@@ -409,21 +409,6 @@ local gui = {
 	};
 	--- shorthand `Rect.new(0, 0, 0, 0)`
 	rectzero = Rect.new(0, 0, 0, 0);
-	--- `gui.resolvetextsize()` textscale udims
-	textscaleudims = {
-		smallest = UDim.new(0.010, 10);
-		small = UDim.new(0.014, 10);
-		default = UDim.new(0.018, 10);
-		large = UDim.new(0.022, 10);
-		largest = UDim.new(0.026, 10);
-	};
-	--- `gui.resolvetextsize()` preferredtextsize udims
-	preferredtextsizes = {
-		[Enum.PreferredTextSize.Medium] = UDim.new(0.000, 0);
-		[Enum.PreferredTextSize.Large] = UDim.new(0.004, 2);
-		[Enum.PreferredTextSize.Larger] = UDim.new(0.008, 4);
-		[Enum.PreferredTextSize.Largest] = UDim.new(0.012, 6);
-	};
 	
 	--- subtract bar size by this value to align with the coregui topbar
 	topbarsizeinset = UDim2.fromOffset(32, 14);
@@ -488,9 +473,19 @@ function gui.viewportsizechanged()
 	return workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize")
 end
 
---- returns `(viewportabsolutesize.Y * udim.Scale) + udim.Offset`
-function gui.resolvetextsize(viewportabsolutesize: Vector2, udim: UDim)
-	return (viewportabsolutesize.Y * udim.Scale) + udim.Offset
+--- returns `GuiService.TopbarInset.Max.Y`
+function gui.readtopbarinsetmaxy()
+	return GuiService.TopbarInset.Max.Y
+end
+
+--- returns `GuiService.TopbarInset.Max.Y - gui.topbarsizeinset.Y.Offset`
+function gui.readtopbarheight()
+	return GuiService.TopbarInset.Max.Y - gui.topbarsizeinset.Y.Offset
+end
+
+--- returns `GuiService.TopbarInset.Max.Y // 2`
+function gui.readtextsize()
+	return GuiService.TopbarInset.Max.Y // 2
 end
 
 --- writes alignment properties to `GuiObject`
@@ -677,9 +672,21 @@ function gui.createuiaspectratioconstraint(params: {
 end
 
 --- creates a `UICorner`
-function gui.createuicorner(cornerradius: UDim)
+function gui.createuicorner(params: {
+	cornerradius: UDim?;
+	topleftradius: UDim?;
+	toprightradius: UDim?;
+	bottomleftradius: UDim?;
+	bottomrightradius: UDim?;
+})
 	local uicorner = Instance.new("UICorner")
-	uicorner.CornerRadius = cornerradius
+	local radius = params.cornerradius or UDim.new(0, 0)
+	uicorner.CornerRadius = radius
+
+	uicorner.TopLeftRadius = params.topleftradius or radius
+	uicorner.TopRightRadius = params.toprightradius or radius
+	uicorner.BottomLeftRadius = params.bottomleftradius or radius
+	uicorner.BottomRightRadius = params.bottomrightradius or radius
 
 	return uicorner
 end

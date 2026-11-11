@@ -592,7 +592,7 @@ function instanceh.spherehandleadornment(params: adornmenttransformsupertype)
 
 	setadornmentbaseproperties(adornment, a)
 
-	if next(b) ~= nil then
+	if next(b) ~= nil and time ~= nil then
 		local to = b.at
 		instanceh.tween(adornment, {
 			Radius = b.radius;
@@ -613,7 +613,7 @@ function instanceh.spherehandleadornment(params: adornmenttransformsupertype)
 		}, time)
 	end
 
-	if destroy then
+	if destroy ~= nil and time ~= nil then
 		task.delay(time, adornment.Destroy, adornment)
 	end
 
@@ -1100,7 +1100,7 @@ function instanceh.createappearancedescription(t: {[string]: any} | HumanoidDesc
 				continue
 			end
 			if typeof(v) == "Color3" then
-				v = v:ToHex()
+				v = (v::any):ToHex()
 			end
 			
 			result[k] = v
@@ -1125,6 +1125,15 @@ function instanceh.createappearancedescription(t: {[string]: any} | HumanoidDesc
 							continue
 						end
 					end
+
+					if not result.Adjustments then
+						result.Adjustments = {}
+					end
+					result.Adjustments[tostring(accessorydescription.AssetId)] = {
+						Position = accessorydescription.Position;
+						Rotation = accessorydescription.Rotation;
+						Scale = accessorydescription.Scale;
+					}
 					
 					table.insert(accessories, accessorydescription.AssetId)
 				end
@@ -1357,6 +1366,12 @@ function instanceh.emptydescription()
 		Accessories = table.create(0)::{number|string};
 		Face = "rbxasset://textures/face.png";
 
+		Adjustments = {}::{[string]: {
+			Position: Vector3;
+			Rotation: Vector3;
+			Scale: Vector3;
+		}};
+
 		HeadColor = "a3a2a5";
 		TorsoColor = "a3a2a5";
 		LeftArmColor = "a3a2a5";
@@ -1461,31 +1476,31 @@ function instanceh.preloadable(a: any)
 	elseif typeof(a) == "Content" then
 		table.insert(list, a)
 	elseif typeof(a) == "Instance" then
-		if a:IsA("Decal") then --- things with an image component
+		if (a::any):IsA("Decal") then --- things with an image component
 			local id = a.Texture
 			if id ~= "" then table.insert(list, id) end
-		elseif a:IsA("Beam") then
+		elseif (a::any):IsA("Beam") then
 			local id = a.Texture
 			if id ~= "" then table.insert(list, id) end
-		elseif a:IsA("ImageButton") then
+		elseif (a::any):IsA("ImageButton") then
 			local id = a.Image
 			if id ~= "" then table.insert(list, id) end
-		elseif a:IsA("ImageHandleAdornment") then
+		elseif (a::any):IsA("ImageHandleAdornment") then
 			local id = a.Image
 			if id ~= "" then table.insert(list, id) end
-		elseif a:IsA("ImageLabel") then
+		elseif (a::any):IsA("ImageLabel") then
 			local id = a.Image
 			if id ~= "" then table.insert(list, id) end
-		elseif a:IsA("ParticleEmitter") then
+		elseif (a::any):IsA("ParticleEmitter") then
 			local id = a.Texture
 			if id ~= "" then table.insert(list, id) end
-		elseif a:IsA("Pants") then
+		elseif (a::any):IsA("Pants") then
 			local id = a.PantsTemplate
 			if id ~= "" then table.insert(list, id) end
-		elseif a:IsA("Shirt") then
+		elseif (a::any):IsA("Shirt") then
 			local id = a.ShirtTemplate
 			if id ~= "" then table.insert(list, id) end
-		elseif a:IsA("Sky") then
+		elseif (a::any):IsA("Sky") then
 			for _, id in {
 				a.SkyboxBk;
 				a.SkyboxDn;
@@ -1496,21 +1511,21 @@ function instanceh.preloadable(a: any)
 			} do
 				if id ~= "" then table.insert(list, id) end
 			end
-		elseif a:IsA("Texture") then
+		elseif (a::any):IsA("Texture") then
 			local id = a.Texture
 			if id ~= "" then table.insert(list, id) end
-		elseif a:IsA("Trail") then
+		elseif (a::any):IsA("Trail") then
 			local id = a.Texture
 			if id ~= "" then table.insert(list, id) end
-		elseif a:IsA("Animation") then --- as with a non-image component
+		elseif (a::any):IsA("Animation") then --- as with a non-image component
 			table.insert(list, a)
-		elseif a:IsA("CharacterMesh") then
+		elseif (a::any):IsA("CharacterMesh") then
 			table.insert(list, a)
-		elseif a:IsA("MeshPart") then
+		elseif (a::any):IsA("MeshPart") then
 			table.insert(list, a)
-		elseif a:IsA("Sound") then
+		elseif (a::any):IsA("Sound") then
 			table.insert(list, a)
-		elseif a:IsA("SpecialMesh") then
+		elseif (a::any):IsA("SpecialMesh") then
 			--- table.insert(list, a)
 			local meshid = a.MeshId
 			local textureid = a.TextureId
@@ -1518,7 +1533,7 @@ function instanceh.preloadable(a: any)
 			if textureid ~= "" and not table.find(list, textureid) then table.insert(list, textureid) end
 		end
 
-		local r = instanceh.preloadable(a:QueryDescendants(">Instance"))
+		local r = instanceh.preloadable((a::any):QueryDescendants(">Instance"))
 		table.move(r, 1, #r, #list + 1, list)
 	end
 
