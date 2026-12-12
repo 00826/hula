@@ -51,6 +51,12 @@ local mathh = {
 	random = Random.new();
 }
 
+
+--- returns side length of circle with vertices `v` and radius `r`
+function mathh.sidelength(v: number, r: number)
+	return 2 * r * math.sin(0.5 * (math.tau / v))
+end
+
 --- rounds `x` to the nearest mutliple of `y`
 function mathh.mround(x: number, y: number)
 	return -(x // -y) * y
