@@ -145,6 +145,8 @@ export type textboxparams = {
 export type textparams = {
 	--- `?=""`
 	text: string?;
+	--- `?=22`
+	textsize: number?;
 	--- `?=richtext ~= nil and richtext or true`
 	richtext: boolean?;
 	--- `?=textscaled ~= nil and textscaled or true`
@@ -485,7 +487,7 @@ end
 
 --- returns `GuiService.TopbarInset.Max.Y // 2`
 function gui.readtextsize()
-	return GuiService.TopbarInset.Max.Y // 2
+	return (GuiService.TopbarInset.Max.Y - gui.topbarsizeinset.Y.Offset) // 2
 end
 
 --- writes alignment properties to `GuiObject`
@@ -569,6 +571,7 @@ end
 --- writes text properties to `GuiObject`
 function gui.writetext(guitextobject: TextButton|TextLabel|TextBox, textparams: textparams)
 	guitextobject.Text = textparams.text or ""
+	guitextobject.TextSize = textparams.textsize or 22
 	guitextobject.RichText = if textparams.richtext ~= nil then textparams.richtext else true
 	guitextobject.TextWrapped = if textparams.textwrapped ~= nil then textparams.textwrapped else false
 	guitextobject.TextScaled = if textparams.textscaled ~= nil then textparams.textscaled else false
@@ -1124,6 +1127,8 @@ end
 --- ```
 --- billboardgui
 --- └ textlabel
+--- └ hp
+---	  └ bar
 --- ```
 function gui.createnameplate(text: string, font: Enum.Font, adornee: Instance, parent: Instance)
 	local billboardgui = gui.createbillboardgui({
@@ -1133,10 +1138,19 @@ function gui.createnameplate(text: string, font: Enum.Font, adornee: Instance, p
 		brightness = 1;
 		sizeoffset = Vector2.new(0, 1);
 		studsoffsetworldspace = Vector3.new(0, 2, 0);
+		clipsdescendants = false;
 	})
 	billboardgui.Name = "nameplate"
 	billboardgui.Adornee = adornee
 	billboardgui.Parent = parent
+
+	local uilistlayout = gui.createuilistlayout({
+		padding = 0;
+		filldirection = Enum.FillDirection.Vertical;
+		horizontalalignment = Enum.HorizontalAlignment.Center;
+		verticalalignment = Enum.VerticalAlignment.Bottom;
+	})
+	uilistlayout.Parent = billboardgui
 
 	local textlabel = gui.createtextlabel({
 		text = text;
@@ -1145,8 +1159,32 @@ function gui.createnameplate(text: string, font: Enum.Font, adornee: Instance, p
 		textstroketransparency = 1/3;
 		
 		size = UDim2.fromScale(1, 1);
+		layoutorder = 100
 	})
+	textlabel.Name = "textlabel"
 	textlabel.Parent = billboardgui
+
+	local hp = gui.createframe({
+		size = UDim2.new(1/3, 0, 1/3, 0);
+		backgroundcolor = Color3.fromRGB(255, 85, 85);
+		backgroundtransparency = 0;
+
+		layoutorder = 200;
+	})
+	hp.Name = "hp"
+	hp.Parent = billboardgui
+
+	local uiaspectratioconstraint = gui.createuiaspectratioconstraint({aspectratio = 8;})
+	uiaspectratioconstraint.Parent = hp
+
+	local bar = gui.createframe({
+		size = UDim2.new(1, 0, 1, 0);
+		position = UDim2.new(0, 0, 0, 0);
+		backgroundcolor = Color3.fromRGB(85, 255, 85);
+		backgroundtransparency = 0;
+	})
+	bar.Name = "bar"
+	bar.Parent = hp
 
 	return billboardgui
 end
